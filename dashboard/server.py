@@ -2,10 +2,18 @@
 
 import json
 import os
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 
 app = FastAPI(title="MoD-RoYALe Dashboard")
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    res = await call_next(request)
+    res.headers["X-Content-Type-Options"] = "nosniff"
+    res.headers["X-Frame-Options"] = "DENY"
+    return res
 
 
 @app.get("/health")

@@ -104,7 +104,7 @@ def frame_to_obs(frame: np.ndarray, prev_grid: np.ndarray, card_cnn, unit_detect
     if unit_detector is not None:
         det_crop = Image.fromarray(frame[t:b, l:r]).resize((36, 64))
         det_t = torch.from_numpy(np.array(det_crop, dtype=np.float32) / 255.0).permute(2, 0, 1).unsqueeze(0)
-        with torch.no_grad():
+        with torch.inference_mode():
             grid[4] = unit_detector(det_t).argmax(dim=1).squeeze(0).numpy().astype(np.float32) / 6.0
     else:
         grid[4] = np.clip(grid[1] * 2.0, 0.0, 1.0)
@@ -150,7 +150,7 @@ def run_live(checkpoint: str, interval: float = 0.5, emote: bool = False):
         grid, hand_ids, scalars, is_spell = frame_to_obs(frame, prev_grid, card_cnn, unit_detector)
         prev_grid = grid.copy()
 
-        with torch.no_grad():
+        with torch.inference_mode():
             g_t = torch.from_numpy(grid).unsqueeze(0)
             h_t = torch.from_numpy(hand_ids).unsqueeze(0)
             s_t = torch.from_numpy(scalars).unsqueeze(0)
